@@ -26,6 +26,8 @@ internal abstract class SqliteQueryStore(SqliteStoreState state) : ISessionQuery
         => new(State.Queue.ExecuteAsync(connection => SqlitePageQueries.History(connection, State.StoreId, sessionId, pageSize, cursor), cancellationToken));
     ValueTask<RequestSnapshot?> ISessionQueryStore.GetRequestAsync(Guid requestId, CancellationToken cancellationToken)
         => new(State.Queue.ExecuteAsync(connection => QueryTransactions.PublicRequest(connection, requestId), cancellationToken));
+    ValueTask<RequestCancellationStatus?> ISessionQueryStore.GetCancellationStatusAsync(Guid requestId, CancellationToken cancellationToken)
+        => new(State.Queue.ExecuteAsync(connection => QueryTransactions.CancellationStatus(connection, requestId), cancellationToken));
     ValueTask<Page<RequestSnapshot>> ISessionQueryStore.ListRequestsAsync(Guid sessionId, int pageSize, string? cursor, CancellationToken cancellationToken)
         => new(State.Queue.ExecuteAsync(connection => SqlitePageQueries.Requests(connection, State.StoreId, sessionId, pageSize, cursor), cancellationToken));
     ValueTask<RecoveryCaseSnapshot?> ISessionQueryStore.GetRecoveryCaseAsync(RecoveryTarget target, CancellationToken cancellationToken)

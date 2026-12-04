@@ -20,9 +20,9 @@ internal sealed class DispatchCancellationWatch(ISessionQueryStore store, Guid r
         {
             while (!lifetime.IsCancellationRequested)
             {
-                RequestSnapshot request = await store.GetRequestAsync(requestId, lifetime.Token).AsTask().WaitAsync(lifetime.Token)
+                RequestCancellationStatus request = await store.GetCancellationStatusAsync(requestId, lifetime.Token).AsTask().WaitAsync(lifetime.Token)
                     ?? throw new SessionOperationException(new(ErrorCode.StorageUnavailable));
-                if (request.CancellationRequestedUtc is not null) { execution.Cancel(); return; }
+                if (request.CancellationRequested) { execution.Cancel(); return; }
                 if (RequestStateMachine.IsTerminal(request.State)) { return; }
                 await Task.Delay(RuntimeDefaults.CancellationPollInterval, lifetime.Token);
             }

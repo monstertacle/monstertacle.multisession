@@ -108,7 +108,11 @@ public sealed class RequestAdmissionTests
         Assert.Equal(ExecutionCertainty.NotStarted, found.Certainty);
         Assert.Null(found.Result);
         Assert.Null(await other.GetRequestAsync(receipt.RequestId, CancellationToken.None));
-        Assert.Null(await admission.GetRequestAsync(Guid.NewGuid(), CancellationToken.None));
+        ISessionQueryStore queries = store;
+        Assert.Equal(new RequestCancellationStatus(RequestState.Queued, false), await queries.GetCancellationStatusAsync(receipt.RequestId, default));
+        Guid missing = Guid.NewGuid();
+        Assert.Null(await admission.GetRequestAsync(missing, CancellationToken.None));
+        Assert.Null(await queries.GetCancellationStatusAsync(missing, default));
     }
 
     /// <summary>Propagates a cancelled lookup instead of claiming the request did not exist.</summary>

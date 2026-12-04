@@ -5,6 +5,13 @@ namespace Monstertacle.Multisession.Scheduling;
 /// <summary>Selects an eligible session head; the store must apply selection and reservation atomically.</summary>
 public static class ReservationPolicy
 {
+    /// <summary>Every unreleased reservation occupies one slot, including executions awaiting recovery.</summary>
+    public static bool HasCapacity(IReadOnlyCollection<ExecutionReservation> unreleased, int maxConcurrentRequests)
+    {
+        if (maxConcurrentRequests <= 0) { throw new SessionOperationException(new PublicError(ErrorCode.InvalidConfiguration)); }
+        return unreleased.Count < maxConcurrentRequests;
+    }
+
     /// <summary>Reads a consistent view of all queued requests, unreleased reservations and current sessions.</summary>
     public static QueuedRequest? SelectHead(
         IReadOnlyCollection<QueuedRequest> queued,
@@ -12,12 +19,7 @@ public static class ReservationPolicy
         IReadOnlyCollection<SessionSnapshot> sessions,
         int maxConcurrentRequests)
     {
-        if (maxConcurrentRequests <= 0)
-        {
-            throw new SessionOperationException(new PublicError(ErrorCode.InvalidConfiguration));
-        }
-
-        if (unreleased.Count >= maxConcurrentRequests)
+        if (!HasCapacity(unreleased, maxConcurrentRequests))
         {
             return null;
         }

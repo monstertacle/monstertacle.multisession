@@ -12,6 +12,7 @@ internal static class ReservationTransactions
         return SqliteTransactions.Run<ExecutionReservation?>(connection, transaction =>
         {
             List<ExecutionReservation> active = ReservationProjection.Active(connection, transaction);
+            if (!ReservationPolicy.HasCapacity(active, maximumConcurrent)) { return null; }
             List<QueuedStoreRow> rows = ReservationProjection.Queued(connection, transaction);
             QueuedRequest[] queued = rows.Select(row => new QueuedRequest(row.Request.RequestId, row.Request.SessionId, row.Request.Sequence,
                 row.Request.AcceptedUtc, row.Submission.WriteIntent ? row.Submission.WorkspaceKey : null)).ToArray();

@@ -19,6 +19,17 @@ internal static class QueryTransactions
         return command.ExecuteScalar() is string json ? StoreSerialization.Read<RequestSnapshot>(json) : null;
     }
 
+    internal static RequestCancellationStatus? CancellationStatus(SqliteConnection connection, Guid requestId)
+    {
+        using SqliteCommand command = SqliteStatements.Create(connection, null,
+            "SELECT State,CancellationRequestedUtc IS NOT NULL FROM Requests WHERE RequestId=$id", ("$id", requestId.ToString("D")));
+        using SqliteDataReader reader = command.ExecuteReader();
+        if (!reader.Read()) { return null; }
+        var state = (RequestState)checked((int)reader.GetInt64(0));
+        if (!Enum.IsDefined(state)) { throw new InvalidDataException("Invalid stored request state."); }
+        return new(state, reader.GetBoolean(1));
+    }
+
     // Public reads project acknowledged dispatch evidence from its single persisted envelope; snapshots never store a copy.
     internal static RequestSnapshot? PublicRequest(SqliteConnection connection, Guid requestId)
     {

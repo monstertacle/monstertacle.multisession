@@ -70,6 +70,7 @@ public sealed class NativeCancellationTests
     public async Task DoesNotMistakeCancellationAcknowledgementForEnd(ExecutionCertainty certainty, bool ignoresToken, bool foreign)
     {
         TaskCompletionSource accepted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource nativeCancelStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource<ProviderReply> finish = new(TaskCreationOptions.RunContinuationsAsynchronously);
         int calls = 0;
         ControlledProvider provider = new()
@@ -85,6 +86,7 @@ public sealed class NativeCancellationTests
             Cancelling = async (context, operation, token) =>
             {
                 Interlocked.Increment(ref calls);
+                nativeCancelStarted.TrySetResult();
                 if (ignoresToken) { return await finish.Task; }
                 return new(RequestState.Cancelled, certainty, string.Empty, false,
                     foreign ? new("controlled", 1, "foreign-native", null) : null, new(ErrorCode.Cancelled));
@@ -97,7 +99,10 @@ public sealed class NativeCancellationTests
         try
         {
             await new RequestAdmission(scenario.Store, scenario.Options).CancelRequestAsync(receipt.RequestId, CancellationToken.None);
-            await Assert.ThrowsAsync<SessionOperationException>(() => pending.WaitAsync(TimeSpan.FromSeconds(2)));
+            await nativeCancelStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            SessionOperationException failure = await Assert.ThrowsAsync<SessionOperationException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal(ErrorCode.Cancelled, failure.Failure.Code);
+            Assert.Equal(ExecutionCertainty.Unknown, failure.Failure.Certainty);
             Assert.Equal(1, calls);
             Assert.Single(scenario.Store.Reservations);
             Assert.Equal(ExecutionCertainty.Unknown, (await ((ISessionStore)scenario.Store).GetRequestAsync(receipt.RequestId, CancellationToken.None))?.Certainty);

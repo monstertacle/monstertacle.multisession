@@ -156,7 +156,7 @@ T005 (2026-11-01): SharpClaw consumes the canonical alpha.5 bytes on its branch 
       stop-intent change from pull request #36.
     - Still open in this task: the historical Windows cause, which no later run can assign, and the acceptance of 20
       consecutive normal Windows runs. The release of the source is T007.
-- [ ] T007 Release of the T006 stop-intent fix. Owner: integration maintainer; publication only by root decision.
+- [x] T007 Release of the T006 stop-intent fix. Owner: integration maintainer. See the publication and host evidence below.
   - Source: `main` `53cb6af`, which contains the stop-intent change in `RuntimeLifecycle.StopOnceAsync` and
     `StopIntentCancellationTests`. The published 0.2.0-alpha.9 packages do not contain it and stay immutable.
   - Proposal: the next prerelease, 0.2.0-alpha.10, built from an exact, root-accepted `main` commit that contains `53cb6af`. The
@@ -241,6 +241,25 @@ T005 (2026-11-01): SharpClaw consumes the canonical alpha.5 bytes on its branch 
       3. an independent served-package check;
       4. host uptake in a separate host task.
     - **Acceptance:** unchanged.
+  - Published 2026-11-04 (the owner's explicit authority):
+    - **The record merge:** root merged the record (pull request #39) as `main` `fc3891f`.
+    - **The publication:** root dispatched `publish.yml` once, as run 41892137368, version 0.2.0-alpha.10, attempt 1, and it
+      succeeded. All nine packages were planned absent, pushed through trusted publishing and verified as served with the
+      canonical content and the nuget.org repository signature (evidence/publication-receipt-0.2.0-alpha.10.json).
+    - **The independent check** (evidence/publication-independent-check-0.2.0-alpha.10.txt): all nine served packages were
+      downloaded separately.
+      - Every entry equals the canonical package of producer run 41869316232; only `.signature.p7s` is added.
+      - `dotnet nuget verify --all` passes, with the repository primary signature.
+      - The served SHA-256 values equal the receipt.
+      - 0.2.0-alpha.9 is unchanged.
+    - **`docs/embedding.md`** now names 0.2.0-alpha.10 as the latest published release.
+    - SharpClaw accepted the dependency update in merge `1e0d57c56ef05d09d4899ce99446bd72b9e310a0`.
+      The host qualification covers the pinned package references. On 2026-11-06 the deployment audit at
+      SharpClaw release `52807442455adfe28941f139a6620676c509478b` matched the deployed Multisession
+      assemblies in the controller, gateway and listener to the alpha.10 package bytes. The live listener
+      also mapped the matching Checkpoints and Checkpoints.Delivery assemblies.
+      [Host update](https://github.com/monstertacle/sharpclaw/pull/102) ·
+      [Host qualification](https://github.com/monstertacle/sharpclaw/blob/1e0d57c56ef05d09d4899ce99446bd72b9e310a0/specs/018-multisession-alpha10-consumption/evidence/qualification.md)
 
 ### Additional runtime qualification observation
 

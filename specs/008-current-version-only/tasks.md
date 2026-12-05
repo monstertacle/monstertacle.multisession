@@ -156,7 +156,7 @@ T005 (2026-11-01): SharpClaw consumes the canonical alpha.5 bytes on its branch 
       stop-intent change from pull request #36.
     - Still open in this task: the historical Windows cause, which no later run can assign, and the acceptance of 20
       consecutive normal Windows runs. The release of the source is T007.
-- [ ] T007 Release of the T006 stop-intent fix. Owner: integration maintainer; publication only by root decision.
+- [x] T007 Release of the T006 stop-intent fix. Owner: integration maintainer. See the publication and host evidence below.
   - Source: `main` `53cb6af`, which contains the stop-intent change in `RuntimeLifecycle.StopOnceAsync` and
     `StopIntentCancellationTests`. The published 0.2.0-alpha.9 packages do not contain it and stay immutable.
   - Proposal: the next prerelease, 0.2.0-alpha.10, built from an exact, root-accepted `main` commit that contains `53cb6af`. The
@@ -253,6 +253,22 @@ T005 (2026-11-01): SharpClaw consumes the canonical alpha.5 bytes on its branch 
       - The served SHA-256 values equal the receipt.
       - 0.2.0-alpha.9 is unchanged.
     - **`docs/embedding.md`** now names 0.2.0-alpha.10 as the latest published release.
-    - **Host uptake:** in progress in SharpClaw spec 018 (pull request #102, draft, not merged). Its review, the host suites that
-      start Python, and the deployment remain with root.
-    - **Still open:** T007 stays open until the host consumes 0.2.0-alpha.10 in production.
+    - SharpClaw accepted the dependency update in merge `1e0d57c56ef05d09d4899ce99446bd72b9e310a0`.
+      The host qualification covers the pinned package references. On 2026-11-06 the deployment audit at
+      SharpClaw release `52807442455adfe28941f139a6620676c509478b` matched the deployed Multisession
+      assemblies in the controller, gateway and listener to the alpha.10 package bytes. The live listener
+      also mapped the matching Checkpoints and Checkpoints.Delivery assemblies.
+      [Host update](https://github.com/monstertacle/sharpclaw/pull/102) ·
+      [Host qualification](https://github.com/monstertacle/sharpclaw/blob/1e0d57c56ef05d09d4899ce99446bd72b9e310a0/specs/018-multisession-alpha10-consumption/evidence/qualification.md)
+
+### Additional runtime qualification observation
+
+RT11-CALLBACK-LIFETIME-001 from feature014 T007 adds a Linux .NET-11 callback-entry
+observation to T006's existing investigation. Owner of this bounded runtime
+qualification: current implementation session for Alexander Bleissem; existing T006
+integration-maintainer ownership and historical Windows acceptance remain unchanged.
+See [source-bound review and controlled mechanism evidence](../014-dotnet11-support/evidence/cancellation-fixture-review.md).
+The new fixture correction retains registration until explicit release and changes
+no product cancellation rule, wait limit or exception assertion. The next step here
+is to compare future natural observations with that qualified fixture; it does not
+assign a cause to historical failures or claim the older 20-run Windows acceptance.

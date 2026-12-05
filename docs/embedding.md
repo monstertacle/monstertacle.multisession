@@ -12,9 +12,9 @@ on the target system. Supported acceptance targets are Windows 11 25H2 x64,
 Windows Server 2025 x64 and Ubuntu 24.04 LTS x64. The complete target-system
 acceptance is still open; a successful build does not replace it.
 
-This source builds the nine packages as version 0.2.0-alpha.10, the latest published release (release record
-`eng/release-records/0.2.0-alpha.10.json`). Earlier releases 0.2.0-alpha.9, 0.2.0-alpha.8 and 0.2.0-alpha.7 remain published
-unchanged.
+The latest nuget.org publication is 0.2.0-alpha.10. The [release record](../eng/release-records/0.2.0-alpha.10.json)
+identifies the producer revision and all nine packages. The current source also targets .NET 11 and retains the same
+package version. Earlier releases 0.2.0-alpha.9, 0.2.0-alpha.8 and 0.2.0-alpha.7 remain available.
 The packages are licensed under the MIT License. The host references:
 
 - `Monstertacle.Multisession.Common`
@@ -214,3 +214,10 @@ sanitized cause. Own availability locks can be repaired after access has been co
 a positive re-check; recovery/other native blocks remain in place.
 The optional `ISessionAvailabilityProvider` facet allows host-owned adapters the same
 read-only check. The direct Gemini lazy reopen still does not create an HTTP operation.
+
+## Additional runtime selection
+
+Use `net11.0` (or `net11.0-windows` for the native Windows composition) in place of
+the .NET 10 examples when adopting .NET 11. Both target sets remain supported.
+Build/qualify the matching native host and run package consumers with `-RuntimeMajor 11`.
+A successful cross-build is not native-platform qualification or session migration.

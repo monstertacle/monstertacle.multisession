@@ -11,8 +11,7 @@ public sealed class RequestDispatcher
     private readonly ISessionStore _store;
     private readonly RequestScheduler _scheduler;
     private readonly FrozenDictionary<string, ProviderRegistration> _providers;
-    private readonly int _maxOutputBytes;
-    private readonly TimeProvider _clock;
+    private readonly DispatchExecution _execution;
     private readonly SessionDiagnostics? _diagnostics;
 
     /// <summary>Freezes host registrations and validates the runtime options without starting execution.</summary>
@@ -23,8 +22,7 @@ public sealed class RequestDispatcher
         _scheduler = new RequestScheduler(store, options);
         _store = store;
         _providers = providers.ToFrozenDictionary(item => item.ProviderId, StringComparer.Ordinal);
-        _maxOutputBytes = options.MaxOutputBytes;
-        _clock = clock ?? TimeProvider.System;
+        _execution = new(store, options.MaxOutputBytes, clock ?? TimeProvider.System);
         _diagnostics = diagnostics;
     }
 
@@ -51,21 +49,25 @@ public sealed class RequestDispatcher
 
         DispatchDiagnostics trace = new(_diagnostics, reservation);
         ReservedDispatch? dispatch;
+        bool cancellationRequested;
         try
         {
             dispatch = await _store.GetReservedDispatchAsync(reservation.DispatchId, cancellationToken);
+            cancellationRequested = await new DispatchCancellationWatch(_store, reservation.RequestId).IsRequestedBeforeSendAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            PublicError error = new(ErrorCode.Cancelled, ExecutionCertainty.NotStarted, reservation.SessionId, reservation.RequestId);
-            await CommitAsync(reservation, new(RequestState.Cancelled, ExecutionCertainty.NotStarted, string.Empty, false, null, error), trace);
-            throw new SessionOperationException(error);
+            throw new SessionOperationException(await CommitPreSendCancellationAsync(reservation, trace));
         }
         catch (Exception)
         {
-            throw Failure(reservation, ErrorCode.StorageUnavailable, ExecutionCertainty.Unknown);
+            throw UnknownFailure(reservation, ErrorCode.StorageUnavailable);
         }
-        if (await CancelBeforeSendAsync(reservation, trace, cancellationToken)) { return true; }
+        if (cancellationRequested)
+        {
+            await CommitPreSendCancellationAsync(reservation, trace);
+            return true;
+        }
         if (dispatch is null)
         {
             return false;
@@ -80,88 +82,16 @@ public sealed class RequestDispatcher
             throw new SessionOperationException(error);
         }
 
-        ProviderReply reply = await SendAsync(dispatch, registration, trace, cancellationToken);
+        ProviderReply reply = await _execution.SendAsync(dispatch, registration, trace, cancellationToken);
         await CommitAsync(reservation, reply, trace);
         return true;
     }
 
-    private async ValueTask<ProviderReply> SendAsync(ReservedDispatch dispatch, ProviderRegistration registration, DispatchDiagnostics trace, CancellationToken cancellationToken)
+    private async ValueTask<PublicError> CommitPreSendCancellationAsync(ExecutionReservation reservation, DispatchDiagnostics trace)
     {
-        using CancellationTokenSource deadline = new(dispatch.Submission.Timeout, _clock);
-        using CancellationTokenSource execution = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
-        ExecutionReservation reservation = dispatch.Reservation;
-        DispatchObservationSink observations = new(_store, reservation.DispatchId, dispatch.Session.Binding!, execution.Token);
-        ProviderCall call = new(dispatch.Session.Context, reservation.RequestId, reservation.DispatchId,
-            dispatch.Submission.Input, dispatch.Submission.Timeout, _maxOutputBytes);
-        DispatchCancellationWatch cancellation = new(_store, reservation.RequestId);
-        using CancellationTokenSource watchStop = new();
-        Task watching = cancellation.RunAsync(execution, watchStop.Token);
-        Task<ProviderReply>? sending = null;
-        ProviderReply reply;
-        try
-        {
-            sending = registration.Provider.SendAsync(call, dispatch.Session.Binding!, observations.RecordAsync, execution.Token).AsTask();
-            reply = await sending.WaitAsync(execution.Token);
-        }
-        catch (OperationCanceledException) when (execution.IsCancellationRequested)
-        {
-            reply = await CompleteCancellationAsync(dispatch, registration, observations, sending, trace,
-                cancellation.HasFailed ? ErrorCode.StorageUnavailable : deadline.IsCancellationRequested ? ErrorCode.TimedOut : ErrorCode.Cancelled);
-        }
-        catch (Exception failure)
-        {
-            throw await PreserveAsync(reservation, observations.HasUnconfirmedObservations ? observations.FailureCode : ProviderFailurePolicy.Classify(failure), trace);
-        }
-        finally
-        {
-            observations.Close();
-            watchStop.Cancel();
-            await watching;
-        }
-
-        if (observations.HasUnconfirmedObservations)
-        {
-            throw await PreserveAsync(reservation, observations.FailureCode, trace);
-        }
-        reply = DispatchReplyPolicy.Normalize(reply, dispatch.Session.Binding!, observations.SessionReference, _maxOutputBytes);
-        if (reply.Certainty == ExecutionCertainty.Unknown)
-        {
-            if (execution.IsCancellationRequested && reply.Error?.Code != ErrorCode.StorageUnavailable)
-            {
-                return await CompleteCancellationAsync(dispatch, registration, observations, sending, trace,
-                    deadline.IsCancellationRequested ? ErrorCode.TimedOut : ErrorCode.Cancelled);
-            }
-            throw await PreserveAsync(reservation, reply.Error?.Code ?? ErrorCode.Interrupted, trace);
-        }
-        return reply;
-    }
-
-    private async ValueTask<ProviderReply> CompleteCancellationAsync(ReservedDispatch dispatch, ProviderRegistration registration,
-        DispatchObservationSink observations, Task<ProviderReply>? sending, DispatchDiagnostics trace, ErrorCode cause)
-    {
-        if (cause != ErrorCode.StorageUnavailable && !observations.HasUnconfirmedObservations)
-        {
-            ProviderReply? confirmed = await new DispatchTermination(dispatch, registration, observations, _maxOutputBytes).ConfirmAsync(sending, cause);
-            if (confirmed is not null) { return confirmed; }
-        }
-        throw await PreserveAsync(dispatch.Reservation, observations.HasUnconfirmedObservations ? observations.FailureCode : cause, trace);
-    }
-
-    private async ValueTask<bool> CancelBeforeSendAsync(ExecutionReservation reservation, DispatchDiagnostics trace, CancellationToken cancellationToken)
-    {
-        bool requested;
-        try { requested = await new DispatchCancellationWatch(_store, reservation.RequestId).IsRequestedBeforeSendAsync(cancellationToken); }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            PublicError cancelled = new(ErrorCode.Cancelled, ExecutionCertainty.NotStarted, reservation.SessionId, reservation.RequestId);
-            await CommitAsync(reservation, new(RequestState.Cancelled, ExecutionCertainty.NotStarted, string.Empty, false, null, cancelled), trace);
-            throw new SessionOperationException(cancelled);
-        }
-        catch (Exception) { throw Failure(reservation, ErrorCode.StorageUnavailable, ExecutionCertainty.Unknown); }
-        if (!requested) { return false; }
         PublicError error = new(ErrorCode.Cancelled, ExecutionCertainty.NotStarted, reservation.SessionId, reservation.RequestId);
         await CommitAsync(reservation, new(RequestState.Cancelled, ExecutionCertainty.NotStarted, string.Empty, false, null, error), trace);
-        return true;
+        return error;
     }
 
     private async ValueTask CommitAsync(ExecutionReservation reservation, ProviderReply reply, DispatchDiagnostics trace)
@@ -174,30 +104,15 @@ public sealed class RequestDispatcher
         }
         catch (SessionOperationException failure) when (failure.Failure.Code == ErrorCode.RevisionConflict)
         {
-            throw Failure(reservation, ErrorCode.RevisionConflict, ExecutionCertainty.Unknown);
+            throw UnknownFailure(reservation, ErrorCode.RevisionConflict);
         }
         catch (Exception)
         {
             // No compensating overwrite: this transaction might already have committed successfully.
-            throw Failure(reservation, ErrorCode.StorageUnavailable, ExecutionCertainty.Unknown);
+            throw UnknownFailure(reservation, ErrorCode.StorageUnavailable);
         }
     }
 
-    private async ValueTask<SessionOperationException> PreserveAsync(ExecutionReservation reservation, ErrorCode code, DispatchDiagnostics trace)
-    {
-        try
-        {
-            await _store.MarkUncertainAsync(reservation.DispatchId,
-                new PublicError(code, ExecutionCertainty.Unknown, reservation.SessionId, reservation.RequestId), CancellationToken.None);
-            trace.Complete(RequestFailurePolicy.Uncertain(new(code, ExecutionCertainty.Unknown)));
-        }
-        catch (Exception)
-        {
-            code = ErrorCode.StorageUnavailable;
-        }
-        return Failure(reservation, code, ExecutionCertainty.Unknown);
-    }
-
-    private static SessionOperationException Failure(ExecutionReservation reservation, ErrorCode code, ExecutionCertainty certainty)
-        => new(new PublicError(code, certainty, reservation.SessionId, reservation.RequestId));
+    private static SessionOperationException UnknownFailure(ExecutionReservation reservation, ErrorCode code)
+        => new(new PublicError(code, ExecutionCertainty.Unknown, reservation.SessionId, reservation.RequestId));
 }

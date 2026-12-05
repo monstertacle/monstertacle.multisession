@@ -7,7 +7,9 @@ cancellation, stop and recovery.
 
 ## Published prerelease
 
-NuGet.org serves the nine packages from [`0.2.0-alpha.10`](eng/release-records/0.2.0-alpha.10.json).
+The [`0.2.0-alpha.11` release record](eng/release-records/0.2.0-alpha.11.json) covers the nine
+dual-target packages. Check [NuGet.org](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11)
+for availability.
 This is a prerelease. The [work record](specs/001-agent-multisession/evidence/implementation-progress.md)
 tracks the remaining acceptance for a stable release.
 
@@ -23,10 +25,9 @@ their own licenses; the packages contain no third-party code. Files under
 `.opencode/skills/codemetr-guard/` keep their own license file.
 
 An application references `Common`, `Storage.Sqlite` and exactly its native
-platform package. The published prerelease ships .NET 10 assets. A compatible
-.NET 11 host can consume those assets. Builds from the current source produce
-both .NET 10 and .NET 11 assets, with Windows-specific targets for the Windows
-lease library.
+platform package. Prerelease `0.2.0-alpha.11` contains .NET 10 and .NET 11 assets, with
+Windows-specific targets for the Windows lease library. The earlier
+`0.2.0-alpha.10` publication contains .NET 10 assets.
 Vendor adapters are optional; custom adapters implement
 `ISessionProvider` exclusively via the public contracts.
 The library is embedded in-process and requires no additional service.

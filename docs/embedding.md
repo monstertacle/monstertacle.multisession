@@ -54,7 +54,7 @@ mappings for the public feed and for a locally packed build.
 Then add, for example, `dotnet add package Monstertacle.Multisession.Common --version 0.2.0-alpha.10`, and the same version of
 Storage and the native package.
 
-**0.2.0-alpha.10 packed from this source.** Pack it with `dotnet pack Monstertacle.Multisession.slnx -c Release -o
+**0.2.0-alpha.11 packed from this source.** Pack it with `dotnet pack Monstertacle.Multisession.slnx -c Release -o
 <folder>`. The library's own packages then come only from that folder, and everything else from nuget.org. Replace the local
 path with the actual package folder:
 
@@ -75,7 +75,7 @@ path with the actual package folder:
 </configuration>
 ```
 
-Then add, for example, `dotnet add package Monstertacle.Multisession.Common --version 0.2.0-alpha.10`, and the same version of
+Then add, for example, `dotnet add package Monstertacle.Multisession.Common --version 0.2.0-alpha.11`, and the same version of
 Storage and the native package. A local pack has the same version as the published release but other, unsigned bytes, so use a
 separate package cache for it (for example `dotnet restore --packages <folder>`).
 

@@ -25,3 +25,17 @@ coverage; no baseline, exclusions or numerical limit changes. New verification
 routing gets observed Red before Green. Project/TFM changes use existing meaningful
 contract suites; the C# host-selector adjustment is confined to test infrastructure.
 No open implementation-relevant architecture question remains.
+
+## Publication of the dual-target prerelease
+
+At source revision `abf0d10326e7813633323ba605acf940daa4462f`,
+`Directory.Build.props` still names the published .NET 10-only
+`0.2.0-alpha.10`. The current library projects declare both TFMs.
+`eng/Test-PackageLayout.ps1` checks both DLL and dependency groups in all nine
+packages. The existing `canonical-consumer` jobs test the designated Linux
+producer artefact on both platforms and runtimes. Bump prerelease metadata
+and regenerate the package lock graphs while preserving the runtime contract
+and dependencies. Record the canonical main artefact and use the existing
+[manual publication procedure](../../docs/publishing.md). Compare the public
+archives with the recorded release and update the public installation guide
+after the feed serves them.

@@ -12,3 +12,9 @@ Sequential implementation; heavy checks run one at a time. All five requirements
 have executable tasks. No ambiguities, unmapped tasks or Constitution conflicts were
 found during pre-implementation consistency analysis. Native Windows evidence is a
 required CI result, never inferred from cross-target compilation on Linux.
+
+## Publication
+
+- [ ] T008 Qualify version `0.2.0-alpha.11` in the canonical Linux and Windows matrix for both runtimes.
+- [ ] T009 Record the verified producer files and publish the exact artefact through the existing trusted workflow.
+- [ ] T010 Verify both direct assembly targets in all nine served packages and update the public installation guidance.

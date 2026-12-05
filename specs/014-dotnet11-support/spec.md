@@ -29,3 +29,15 @@ their contracts. A maintainer qualifies every target independently before releas
 Both runtimes pass native coverage and actual consumer/host scenarios on both OSes.
 Missing targets, skipped suites and mismatched child binaries cannot qualify success.
 No unresolved scope question; the existing constitution delegates SDK choice to the plan.
+
+## Dual-target prerelease publication
+
+The owner requested public NuGet packages with both targets. Release
+`0.2.0-alpha.11` from the existing dual-target source. Each of the nine public
+packages must contain a direct .NET 10 asset and a direct .NET 11 asset.
+The native Windows package uses the corresponding Windows-qualified targets.
+The existing `0.2.0-alpha.10` publication remains immutable.
+
+Accept publication when the Linux and Windows consumer matrix exercises the
+same canonical packages and independently downloaded NuGet packages contain
+both expected assembly targets.

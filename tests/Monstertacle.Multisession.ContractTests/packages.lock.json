@@ -108,13 +108,13 @@
       "monstertacle.multisession.providers.conversations": {
         "type": "Project",
         "dependencies": {
-          "Monstertacle.Multisession.Common": "[0.2.0-alpha.10, )"
+          "Monstertacle.Multisession.Common": "[0.2.0-alpha.11, )"
         }
       },
       "monstertacle.multisession.providers.interactions": {
         "type": "Project",
         "dependencies": {
-          "Monstertacle.Multisession.Common": "[0.2.0-alpha.10, )"
+          "Monstertacle.Multisession.Common": "[0.2.0-alpha.11, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {
@@ -234,13 +234,13 @@
       "monstertacle.multisession.providers.conversations": {
         "type": "Project",
         "dependencies": {
-          "Monstertacle.Multisession.Common": "[0.2.0-alpha.10, )"
+          "Monstertacle.Multisession.Common": "[0.2.0-alpha.11, )"
         }
       },
       "monstertacle.multisession.providers.interactions": {
         "type": "Project",
         "dependencies": {
-          "Monstertacle.Multisession.Common": "[0.2.0-alpha.10, )"
+          "Monstertacle.Multisession.Common": "[0.2.0-alpha.11, )"
         }
       },
       "Monstertacle.SharpQrs": {

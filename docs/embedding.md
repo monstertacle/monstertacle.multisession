@@ -14,13 +14,12 @@ The acceptance targets are Windows 11 25H2 x64,
 Windows Server 2025 x64 and Ubuntu 24.04 LTS x64. The complete target-system
 acceptance is still open; a successful build does not replace it.
 
-The latest published prerelease is `0.2.0-alpha.10`. The
-[release record](../eng/release-records/0.2.0-alpha.10.json) identifies the
-producer revision and all nine packages. This publication contains .NET 10
-assets, including the Windows-specific target in the Windows lease package.
-A compatible .NET 11 host can consume them. To produce assets that directly
-target .NET 11, pack the current source for a local feed. Earlier prereleases
-remain available on NuGet.org.
+For direct .NET 10 and .NET 11 assemblies, use `0.2.0-alpha.11`. The
+[release record](../eng/release-records/0.2.0-alpha.11.json) identifies the
+producer revision and all nine packages. Check the
+[public feed](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11)
+for availability. The Windows lease package contains both corresponding
+Windows targets. Earlier prereleases remain available on NuGet.org.
 The packages are licensed under the MIT License. The host references:
 
 - `Monstertacle.Multisession.Common`
@@ -34,7 +33,7 @@ Select the platform package for the deployment and keep the SDK packages
 on the same version. The examples below use distinct `NuGet.Config` source
 mappings for the public feed and for a locally packed build.
 
-**Published 0.2.0-alpha.10 from nuget.org.** All packages, including the library's own, come from nuget.org:
+**0.2.0-alpha.11 from NuGet.org.** All packages, including the library's own, come from nuget.org:
 
 ```xml
 <configuration>
@@ -51,7 +50,7 @@ mappings for the public feed and for a locally packed build.
 </configuration>
 ```
 
-Then add, for example, `dotnet add package Monstertacle.Multisession.Common --version 0.2.0-alpha.10`, and the same version of
+Then add, for example, `dotnet add package Monstertacle.Multisession.Common --version 0.2.0-alpha.11`, and the same version of
 Storage and the native package.
 
 **0.2.0-alpha.11 packed from this source.** Pack it with `dotnet pack Monstertacle.Multisession.slnx -c Release -o

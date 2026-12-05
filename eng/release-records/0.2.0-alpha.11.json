@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "0.2.0-alpha.11",
+  "producerRepository": "monstertacle/monstertacle.multisession",
+  "producerCommit": "6a873409f1b05ff50598eb12c37dcc10134e114c",
+  "producerRun": 47581738038,
+  "producerWorkflow": ".github/workflows/ci.yml",
+  "artifact": "packages-and-consumer-linux-net10",
+  "producerManifestSha256": "dd7797dd662d33f423a1392418b23e6dc949fb760e9cbd7c1678b8076606c4ea",
+  "packages": [
+    {
+      "id": "Monstertacle.Multisession.AgentFramework",
+      "file": "Monstertacle.Multisession.AgentFramework.0.2.0-alpha.11.nupkg",
+      "sha256": "fb91ae9c4d18924a1eacfc3f08dbbefe2905a7155b158e6cd6517d0d0c8d9693"
+    },
+    {
+      "id": "Monstertacle.Multisession.Checkpoints",
+      "file": "Monstertacle.Multisession.Checkpoints.0.2.0-alpha.11.nupkg",
+      "sha256": "3854d6583dcdbbfb2fd9ec90c1bbad921fd09e8b016442aa56dcc46543f04296"
+    },
+    {
+      "id": "Monstertacle.Multisession.Checkpoints.Delivery",
+      "file": "Monstertacle.Multisession.Checkpoints.Delivery.0.2.0-alpha.11.nupkg",
+      "sha256": "2d9da21d3475a5d4016e0e79f03ef4653f187dfdf20c4cb3ac70d48d07ea9968"
+    },
+    {
+      "id": "Monstertacle.Multisession.Common",
+      "file": "Monstertacle.Multisession.Common.0.2.0-alpha.11.nupkg",
+      "sha256": "6027c6767a286c413fdfdfe3d2af3a52581f0596e5855c7c9a550dfb2eb73832"
+    },
+    {
+      "id": "Monstertacle.Multisession.Linux",
+      "file": "Monstertacle.Multisession.Linux.0.2.0-alpha.11.nupkg",
+      "sha256": "f9c1c2caf971f690202f02560a1b689a6a1740e17db9f116a1e7142b2ced2927"
+    },
+    {
+      "id": "Monstertacle.Multisession.Providers.Conversations",
+      "file": "Monstertacle.Multisession.Providers.Conversations.0.2.0-alpha.11.nupkg",
+      "sha256": "0897764db433f7bbfe6d017c82f30309228d4bae34acd9834bdfd19698f47037"
+    },
+    {
+      "id": "Monstertacle.Multisession.Providers.Interactions",
+      "file": "Monstertacle.Multisession.Providers.Interactions.0.2.0-alpha.11.nupkg",
+      "sha256": "c97a6cdfdc8ba5b9f714933f48d6754a94366310f8d9d86b055eda33d68dec0e"
+    },
+    {
+      "id": "Monstertacle.Multisession.Storage.Sqlite",
+      "file": "Monstertacle.Multisession.Storage.Sqlite.0.2.0-alpha.11.nupkg",
+      "sha256": "01e3a0a80ab71b5e59b05871ab5bdce88b49d856c64eacbc8895fa4287db25c5"
+    },
+    {
+      "id": "Monstertacle.Multisession.Windows",
+      "file": "Monstertacle.Multisession.Windows.0.2.0-alpha.11.nupkg",
+      "sha256": "38aeed2bad4ae6d4224600867d8e04aa3fca56f8e464817969d25a2228271287"
+    }
+  ]
+}

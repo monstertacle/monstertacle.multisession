@@ -1,30 +1,38 @@
 # Embedding in a .NET host
 
-The library is consumed in-process. No service, port or productive
-supervisor needs to be installed. SharpClaw is a possible later
-in-process consumer; this repository does not perform any migration of existing systems.
+The host loads the library in-process. Monstertacle.Local and
+Monstertacle.Hosting use the SDK for their own durable runtime composition.
+Existing controller and session migrations require their own ownership
+and data handoff.
 
 ## Prerequisites and package reference
 
-For development: SDK 10.0.403, PowerShell 7 and access to approved NuGet
-dependencies. A framework-dependent publish requires .NET Runtime 10 x64
-on the target system. Supported acceptance targets are Windows 11 25H2 x64,
+For development, use the SDK pinned in [global.json](../global.json),
+PowerShell 7 and the approved NuGet dependencies. A framework-dependent
+publish needs the matching .NET 10 or .NET 11 runtime on the target.
+The acceptance targets are Windows 11 25H2 x64,
 Windows Server 2025 x64 and Ubuntu 24.04 LTS x64. The complete target-system
 acceptance is still open; a successful build does not replace it.
 
-The latest nuget.org publication is 0.2.0-alpha.10. The [release record](../eng/release-records/0.2.0-alpha.10.json)
-identifies the producer revision and all nine packages. The current source also targets .NET 11 and retains the same
-package version. Earlier releases 0.2.0-alpha.9, 0.2.0-alpha.8 and 0.2.0-alpha.7 remain available.
+The latest published prerelease is `0.2.0-alpha.10`. The
+[release record](../eng/release-records/0.2.0-alpha.10.json) identifies the
+producer revision and all nine packages. This publication contains .NET 10
+assets, including the Windows-specific target in the Windows lease package.
+A compatible .NET 11 host can consume them. To produce assets that directly
+target .NET 11, pack the current source for a local feed. Earlier prereleases
+remain available on NuGet.org.
 The packages are licensed under the MIT License. The host references:
 
 - `Monstertacle.Multisession.Common`
 - `Monstertacle.Multisession.Storage.Sqlite`
-- `Monstertacle.Multisession.Linux` for `net10.0` or
-  `Monstertacle.Multisession.Windows` for `net10.0-windows`
+- exactly one native lease package, `Monstertacle.Multisession.Linux` for
+  `net10.0` or `net11.0`, or `Monstertacle.Multisession.Windows` for
+  `net10.0-windows` or `net11.0-windows`
 - optionally `Monstertacle.Multisession.Providers.Conversations` and/or `.Providers.Interactions`
 
-There are two ways to install them. Each needs its own private `NuGet.Config` in the consumer project, because the source
-mapping decides where the `Monstertacle.Multisession.*` packages come from.
+Select the platform package for the deployment and keep the SDK packages
+on the same version. The examples below use distinct `NuGet.Config` source
+mappings for the public feed and for a locally packed build.
 
 **Published 0.2.0-alpha.10 from nuget.org.** All packages, including the library's own, come from nuget.org:
 

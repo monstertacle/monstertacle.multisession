@@ -1,18 +1,17 @@
-## Agent Framework
-
-Host integrations use the provider-neutral `Monstertacle.Multisession.AgentFramework` package with Microsoft Agent Framework 1.27.0. Durable CQRS, request identity and Unknown recovery remain authoritative. Only the current store format is read; stores of any other format are refused, never converted.
-
 # Monstertacle.Multisession
 
 Provider-neutral C#/.NET libraries for managing parallel agent sessions.
-**In development, no product release.** SQLite persistence, native Windows/Linux leases,
-protocol adapters for Conversations/Responses and Interactions, as well as Cancel, Stop and Recovery are implemented.
-Live, target-system, integrator and final package acceptances remain required;
-the current scope is described in the [work record](specs/001-agent-multisession/evidence/implementation-progress.md).
+The libraries provide SQLite persistence, native Windows and Linux leases,
+protocol adapters for Conversations/Responses and Interactions, and request
+cancellation, stop and recovery.
 
-## Local packages 0.2.0-alpha.10
+## Published prerelease
 
-Nine libraries are packed locally: `Common`, `AgentFramework`, `Storage.Sqlite`, `Linux`,
+NuGet.org serves the nine packages from [`0.2.0-alpha.10`](eng/release-records/0.2.0-alpha.10.json).
+This is a prerelease. The [work record](specs/001-agent-multisession/evidence/implementation-progress.md)
+tracks the remaining acceptance for a stable release.
+
+The packages are `Common`, `AgentFramework`, `Storage.Sqlite`, `Linux`,
 `Windows`, `Providers.Conversations`, `Providers.Interactions`, `Checkpoints` and `Checkpoints.Delivery`, each with the
 prefix `Monstertacle.Multisession.`. `Checkpoints` holds the storage-independent `ICheckpoint<TSnapshot>` contract;
 `Checkpoints.Delivery` depends only on it and SQLite: one opaque durable delivery checkpoint per channel with typed atomic
@@ -23,20 +22,21 @@ the copyright notice. Dependencies are carried only as NuGet references and keep
 their own licenses; the packages contain no third-party code. Files under
 `.opencode/skills/codemetr-guard/` keep their own license file.
 
-```powershell
-dotnet build Monstertacle.Multisession.slnx -c Release --no-restore
-dotnet pack Monstertacle.Multisession.slnx -c Release --no-build -o artifacts/packages
-pwsh -NoProfile -File eng/Test-PackageLayout.ps1
-```
-
 An application references `Common`, `Storage.Sqlite` and exactly its native
-platform package. On Windows, `net10.0-windows` is to be used; on Linux, `net10.0`.
+platform package. The published prerelease ships .NET 10 assets. A compatible
+.NET 11 host can consume those assets. Builds from the current source produce
+both .NET 10 and .NET 11 assets, with Windows-specific targets for the Windows
+lease library.
 Vendor adapters are optional; custom adapters implement
 `ISessionProvider` exclusively via the public contracts.
 The library is embedded in-process and requires no additional service.
 The [embedding guide](docs/embedding.md) walks through package reference, custom adapters,
 vendor configuration and publish. [Operations and recovery](docs/operations.md)
 describe deadlines, reservations, diagnostics and safe resumption.
+
+## Agent Framework
+
+Host integrations use the provider-neutral `Monstertacle.Multisession.AgentFramework` package with Microsoft Agent Framework 1.27.0. Durable CQRS, request identity and Unknown recovery remain authoritative. Only the current store format is read; stores of any other format are refused, never converted.
 
 ## Development environment and checks
 
@@ -61,6 +61,15 @@ dotnet tool restore
 dotnet restore Monstertacle.Multisession.slnx --locked-mode
 pwsh -NoProfile -File scripts/Invoke-Quality.ps1 -Platform windows
 dotnet tool run codemetr-csharp -- check --format json
+```
+
+To pack the current source for a local feed, build the selected revision and
+verify its package layout:
+
+```powershell
+dotnet build Monstertacle.Multisession.slnx -c Release --no-restore
+dotnet pack Monstertacle.Multisession.slnx -c Release --no-build -o artifacts/packages
+pwsh -NoProfile -File eng/Test-PackageLayout.ps1
 ```
 
 On a native Linux host, use `-Platform linux`. The checks must not
@@ -101,7 +110,6 @@ Bootstrap options reconciliation and explicit local retention/deletion are also 
 their complete acceptance limits remain visible in the tasks. Storage failure probes,
 diagnostics and native process checks are present; package consumption and final
 acceptances are in the work record. The controlled store remains a test projection.
-No product release.
 
 1. Create your own working branch from the current remote state; no parallel
    changes by multiple agents in the same working tree.

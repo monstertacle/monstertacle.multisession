@@ -7,9 +7,9 @@ cancellation, stop and recovery.
 
 ## Published prerelease
 
-The [`0.2.0-alpha.11` release record](eng/release-records/0.2.0-alpha.11.json) covers the nine
-dual-target packages. Check [NuGet.org](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11)
-for availability.
+NuGet.org serves the nine packages from [`0.2.0-alpha.11`](eng/release-records/0.2.0-alpha.11.json).
+They target .NET 10 and .NET 11. See the [package on NuGet.org](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11)
+and the [publication evidence](specs/014-dotnet11-support/tasks.md#publication).
 This is a prerelease. The [work record](specs/001-agent-multisession/evidence/implementation-progress.md)
 tracks the remaining acceptance for a stable release.
 

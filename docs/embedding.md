@@ -16,10 +16,9 @@ acceptance is still open; a successful build does not replace it.
 
 For direct .NET 10 and .NET 11 assemblies, use `0.2.0-alpha.11`. The
 [release record](../eng/release-records/0.2.0-alpha.11.json) identifies the
-producer revision and all nine packages. Check the
-[public feed](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11)
-for availability. The Windows lease package contains both corresponding
-Windows targets. Earlier prereleases remain available on NuGet.org.
+producer revision and all nine packages. The Windows lease package contains
+both corresponding Windows targets. The release and earlier prereleases
+are available on [NuGet.org](https://www.nuget.org/packages/Monstertacle.Multisession.Common/0.2.0-alpha.11).
 The packages are licensed under the MIT License. The host references:
 
 - `Monstertacle.Multisession.Common`
